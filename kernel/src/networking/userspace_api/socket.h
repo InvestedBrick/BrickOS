@@ -245,4 +245,14 @@ void init_prot_socket(generic_proto_socket_t* sock, uint32_t sock_size,generic_p
  */
 int generic_inet_recvfrom(socket_t* sock, void* buf, uint32_t buf_len, uint32_t flags, sockaddr_t* src_addr, uint32_t* addr_len, uint8_t ref_packet);
 
+/**
+ * ephemeral_ipv4_socket:
+ * Allocates and binds an emphemeral IPv4 socket
+ * @param proc The process to allocate the socket for
+ * @param sock_type The socket type
+ * @param protol The socket protocol
+ * 
+ * @return The socket if successful, otherwise 0
+ */
+uint64_t ephemeral_ipv4_socket(process_t* proc, uint32_t sock_type, uint8_t protocol);
 #endif

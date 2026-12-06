@@ -5,6 +5,7 @@
 #include "../../filesystem/vfs/vfs.h"
 #include "../../memory/kmalloc.h"
 #include "../../io/log.h"
+#include "../../tables/syscalls.h"
 
 void init_socket_queues(){
     spinlock_init(&udp_sock_queue_lock);
@@ -416,5 +417,29 @@ int generic_inet_recvfrom(socket_t* sock, void* buf, uint32_t buf_len, uint32_t 
 
 
     return cpy_len;
+
+}
+
+uint64_t ephemeral_ipv4_socket(process_t* proc, uint32_t sock_type, uint8_t protocol){
+    if (!proc) return;
+    
+    uint64_t sock_fd = sys_socket(proc,SOCKET_INET,sock_type,protocol);
+    if (sock_fd == (uint64_t)SYSCALL_FAIL) return 0;
+
+
+    in_sockaddr_t addr;
+    addr.inet_addr = INADDR_ANY;
+    addr.inet_family = INET_FAM_IPv4;
+    if (protocol == IP_PROTOCOL_UDP){
+        addr.inet_addr = udp_emphemeral_port();
+    }else{
+        sys_close(proc,sock_fd);
+        return 0;
+    }
+
+    if (sys_bind(proc,sock_fd,(sockaddr_t*)&addr,sizeof(in_sockaddr_t)) == (uint64_t)SYSCALL_FAIL)
+        return 0;
+    
+    return sock_fd;
 
 }
