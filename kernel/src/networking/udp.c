@@ -6,6 +6,7 @@
 #include "../processes/scheduler.h"
 #include "../io/log.h"
 #include "../filesystem/vfs/vfs.h"
+#include "../utilities/random.h"
 
 udp_socket_t* udp_sock_head = nullptr;
 spinlock_t udp_sock_queue_lock;
@@ -30,6 +31,14 @@ uint8_t is_udp_port_used(uint16_t port){
     spinlock_release(&udp_sock_queue_lock);
     return 0;
 
+}
+
+uint16_t udp_emphemeral_port(){
+    for (uint32_t i = 0; i < 10; i++){
+        uint16_t port = ((uint16_t)(simple_rand_u32() & 0xffff) % (UDP_EMPHEMERAL_PORT_MAX - UDP_EMPHEMERAL_PORT_MIN)) + UDP_EMPHEMERAL_PORT_MIN;
+        if (!is_udp_port_used(port)) return port;
+    }
+    return 0;
 }
 
 int udp_bind(socket_t* sock, sockaddr_t* addr, uint32_t len){

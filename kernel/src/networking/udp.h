@@ -47,6 +47,9 @@ typedef struct {
 #define UDP_HDR_RET_SUCESS 0x0
 #define UDP_HDR_RET_DATA_OVERFLOW 0x1
 
+#define UDP_EMPHEMERAL_PORT_MIN 32768
+#define UDP_EMPHEMERAL_PORT_MAX 65535
+
 extern udp_socket_t* udp_sock_head;
 extern spinlock_t udp_sock_queue_lock;
 
@@ -80,4 +83,11 @@ void udp_handle_packet(uint8_t* data, uint32_t len);
  * @param sock A pointer to a udp_socket_t* as generic_proto_socket_t*
  */
 void udp_cleanup_sock(generic_proto_socket_t* sock);
+
+/**
+ * udp_emphemeral_port:
+ * Tries 10 times to acquire an emphemeral UDP port
+ * @return The port upon success, otherwise 0
+ */
+uint16_t udp_emphemeral_port();
 #endif
