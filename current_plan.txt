@@ -28,9 +28,9 @@ networking:
     [X] UDP
     [X] ICMP (minimal implementation)
     [X] DHCP
-    [ ] TCP
-    [ ] DNS
+    [X] DNS
     [X] Userspace API
+    [ ] TCP
 
 KNOWN ISSUES:
     - no clean shutdown procedure
