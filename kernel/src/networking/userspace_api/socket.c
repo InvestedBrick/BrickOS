@@ -421,24 +421,30 @@ int generic_inet_recvfrom(socket_t* sock, void* buf, uint32_t buf_len, uint32_t 
 }
 
 uint64_t ephemeral_ipv4_socket(process_t* proc, uint32_t sock_type, uint8_t protocol){
-    if (!proc) return;
+    if (!proc) return 0;
     
     uint64_t sock_fd = sys_socket(proc,SOCKET_INET,sock_type,protocol);
-    if (sock_fd == (uint64_t)SYSCALL_FAIL) return 0;
+    if (sock_fd == (uint64_t)SYSCALL_FAIL) {
+        error("[ephemeral_ipv4_socket] sys_socket failed");
+        return 0;
+    }
 
 
     in_sockaddr_t addr;
     addr.inet_addr = INADDR_ANY;
     addr.inet_family = INET_FAM_IPv4;
     if (protocol == IP_PROTOCOL_UDP){
-        addr.inet_addr = udp_emphemeral_port();
+        addr.inet_port = udp_emphemeral_port();
     }else{
+        error("[ephemeral_ipv4_socket] Invalid protocol provided");
         sys_close(proc,sock_fd);
         return 0;
     }
 
-    if (sys_bind(proc,sock_fd,(sockaddr_t*)&addr,sizeof(in_sockaddr_t)) == (uint64_t)SYSCALL_FAIL)
+    if (sys_bind(proc,sock_fd,(sockaddr_t*)&addr,sizeof(in_sockaddr_t)) == (uint64_t)SYSCALL_FAIL){
+        error("[ephemeral_ipv4_socket] sys_bind failed");
         return 0;
+    }
     
     return sock_fd;
 
