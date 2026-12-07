@@ -98,7 +98,7 @@ typedef struct {
     uint16_t aclass;
     uint32_t ttl;
     uint16_t rdlen;
-    uint32_t rdata;
+    uint8_t  rdata[];
 } __attribute__((packed)) dns_rr_tail;
 
 typedef enum {
@@ -107,8 +107,10 @@ typedef enum {
 }dns_ret_code_e;
 
 /**
- * dns_init:
- * Creates and binds the kernel Domain Name System socket
+ * dns_lookup:
+ * Performs a DNS lookup for a provided domain, blocking
+ * @param domain_name The full domain name
+ * @return on success the ipv4 address, otherwise 0
  */
-void dns_init();
+uint32_t dns_lookup(const unsigned char* domain_name);
 #endif /* INCLUDE_DNS_H */
