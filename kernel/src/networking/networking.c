@@ -112,8 +112,12 @@ void fully_update_route(net_interface_t* iface,
 
 net_interface_t* init_loopback_interface(){
     net_interface_t* lo = (net_interface_t*)kmalloc(sizeof(net_interface_t));
-    lo->dhcp = (dhcp_client_t*)kmalloc(sizeof(dhcp_client_t));
+    memset(lo,0x0,sizeof(net_interface_t));
     memcpy(lo->name,"loopback",sizeof("loopback"));
+
+    lo->dhcp = (dhcp_client_t*)kmalloc(sizeof(dhcp_client_t));
+    memset(lo->dhcp,0x0,sizeof(dhcp_client_t));
+
     lo->dhcp->state = DHCP_BOUND;
     lo->send = ethernet_loopback_stub;
     lo->mtu = (uint32_t)-1;
@@ -125,9 +129,13 @@ net_interface_t* init_loopback_interface(){
 
 net_interface_t* init_eth0_interface(){
     net_interface_t* eth0 = (net_interface_t*)kmalloc(sizeof(net_interface_t));
-    eth0->dhcp = (dhcp_client_t*)kmalloc(sizeof(dhcp_client_t));
-    eth0->dhcp->state = DHCP_INIT;
+    memset(eth0,0x0,sizeof(net_interface_t));
     memcpy(eth0->name,"eth0",sizeof("eth0"));
+    
+    eth0->dhcp = (dhcp_client_t*)kmalloc(sizeof(dhcp_client_t));
+    memset(eth0->dhcp,0x0,sizeof(dhcp_client_t));
+
+    eth0->dhcp->state = DHCP_INIT;
     eth0->arp_cache_head = nullptr;
     spinlock_init(&eth0->mac_cache_lock);
 
@@ -146,6 +154,7 @@ void setup_network_driver(){
     register_timer_callback(arp_timer_callback,1000);
     init_ip_linked_lists();
     init_socket_queues();
+
     uint32_t f = spinlock_acquire_irq(&pci_list_lock);
     pci_device_t* dev = pci_head;
     while(dev){
