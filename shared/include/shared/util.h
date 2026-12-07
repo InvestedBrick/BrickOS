@@ -44,7 +44,7 @@ void* memset(void* dest, int val, uint32_t n);
  * 
  * @return The destination
  */
-void* memcpy(void* dest,void* src, uint32_t n);
+void* memcpy(void* dest, const void* src, uint32_t n);
 
 /**
  * memmove: 
