@@ -9,6 +9,8 @@
 #include "../ACPI/apic.h"
 #include "../tables/timer_callbacks.h"
 #include "../processes/spinlocks.h"
+#include "../processes/kworker.h"
+#include "dns.h"
 #include <shared/util.h>
 
 static vector_t dhcp_ifaces_vec;
@@ -489,6 +491,7 @@ void dhcp_configure_ip(){
     kfree(info->dns_arr);
     kfree(info);
 
+    enqueue_kernel_work((work_func_t)dns_lookup,(void*)"www.google.com");
 }
 
 static void dhcp_lease_renewer(){
